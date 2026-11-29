@@ -28,6 +28,8 @@ export interface PostData {
   license?: string;
   /** 仅 HTML 文章：true 时正文自己成页，不套文章模板。 */
   standalone?: boolean;
+  /** 仅独立页面：站内引用路径。不写时运行时用 `/app/<slug>`。 */
+  path?: string;
 }
 
 export interface PostEntry {
@@ -138,6 +140,7 @@ function toPostData(raw: Record<string, unknown>): PostData {
     noindex: raw.noindex === true,
     license: textOf(raw.license),
     standalone: raw.standalone === true,
+    path: textOf(raw.path),
   };
 }
 

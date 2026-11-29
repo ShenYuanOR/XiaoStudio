@@ -2,6 +2,11 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSy
 import path from 'node:path';
 import { htmlResRefs, resRefToRelative } from './html-res-refs.mjs';
 import { checkBuiltSite } from './links.mjs';
+import {
+  collectReferenceProblems,
+  listPageFiles,
+  reservedFromRelativeFiles,
+} from './page-path.mjs';
 import { slugErrors } from './rules.mjs';
 import { auditBuiltSite } from './seo-audit.mjs';
 
@@ -129,6 +134,57 @@ export function htmlResProblems(root) {
   return problems;
 }
 
+/** 读出文章和独立页面，供引用路径查重。同目录两种格式时与 posts.ts 一样以 md 为准。 */
+function referenceOccupants(postsDir, prefix = '') {
+  const items = [];
+  let entries = [];
+  try {
+    entries = readdirSync(postsDir, { withFileTypes: true });
+  } catch {
+    return items;
+  }
+  for (const entry of entries) {
+    if (!entry.isDirectory() || entry.name.startsWith('.')) continue;
+    const slug = prefix ? `${prefix}/${entry.name}` : entry.name;
+    const dir = path.join(postsDir, entry.name);
+    const htmlFile = path.join(dir, 'index.html');
+    const markdownFile = path.join(dir, 'index.md');
+    const html = existsSync(htmlFile);
+    const markdown = existsSync(markdownFile);
+    if (!html && !markdown) {
+      items.push(...referenceOccupants(dir, slug));
+      continue;
+    }
+    const format = markdown ? 'md' : 'html';
+    const file = markdown ? markdownFile : htmlFile;
+    let source = '';
+    try {
+      source = readFileSync(file, 'utf8');
+    } catch {
+      continue;
+    }
+    const fields = frontmatterFields(source) ?? {};
+    items.push({
+      slug,
+      title: fields.title || slug,
+      format,
+      standalone: format === 'html' && fields.standalone === 'true',
+      path: fields.path || '',
+    });
+  }
+  return items;
+}
+
+/** 独立页面的 path：空值合法；非法、重复、撞固定路由时构建失败。 */
+export function pagePathProblems(root) {
+  const postsDir = path.join(root, 'src', 'content', 'posts');
+  const pagesDir = path.join(root, 'src', 'pages');
+  return collectReferenceProblems(
+    referenceOccupants(postsDir),
+    reservedFromRelativeFiles(listPageFiles(pagesDir)),
+  );
+}
+
 export function xiaoValidate() {
   return {
     name: 'xiao-validate',
@@ -173,8 +229,16 @@ export function xiaoValidate() {
         const slugProblems = slugErrors(slugs);
         const htmlProblems = htmlPostProblems(posts, slugs);
         const resProblems = htmlResProblems(process.cwd());
-        if (slugProblems.length > 0 || htmlProblems.length > 0 || resProblems.length > 0) {
-          throw new Error([...slugProblems, ...htmlProblems, ...resProblems].join('\n'));
+        const pathProblems = pagePathProblems(process.cwd());
+        if (
+          slugProblems.length > 0 ||
+          htmlProblems.length > 0 ||
+          resProblems.length > 0 ||
+          pathProblems.length > 0
+        ) {
+          throw new Error(
+            [...slugProblems, ...htmlProblems, ...resProblems, ...pathProblems].join('\n'),
+          );
         }
         const broken = checkBuiltSite(distDir);
         if (broken.length > 0) {

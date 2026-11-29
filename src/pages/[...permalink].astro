@@ -1,0 +1,53 @@
+---
+import { fileURLToPath } from 'node:url';
+import BarePage from '../layouts/BarePage.astro';
+import { rewriteHtmlRes } from '../lib/html-res';
+import {
+  collectReferenceProblems,
+  effectiveReference,
+  listPageFiles,
+  reservedFromRelativeFiles,
+} from '../lib/page-path.mjs';
+import { allPosts, publishedPosts, type PostEntry } from '../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await allPosts();
+  const visible = (import.meta.env.DEV ? posts : await publishedPosts()).filter(
+    (post) => post.data.noindex !== true,
+  );
+  const pagesDir = fileURLToPath(new URL('.', import.meta.url));
+  const reserved = reservedFromRelativeFiles(listPageFiles(pagesDir));
+  const occupants = posts.map((post) => ({
+    slug: post.id,
+    title: post.data.title,
+    format: post.format,
+    standalone: post.format === 'html' && post.data.standalone === true,
+    path: post.data.path ?? '',
+  }));
+  const problems = collectReferenceProblems(occupants, reserved);
+  if (problems.length > 0) throw new Error(problems.join('\n'));
+  return visible
+    .filter((post) => post.format === 'html' && post.data.standalone === true)
+    .map((post) => ({
+      params: { permalink: effectiveReference(post.id, post.data.path ?? '').replace(/^\//, '') },
+      props: { post },
+    }));
+}
+
+interface Props {
+  post: PostEntry;
+}
+const { post } = Astro.props;
+const htmlBody = await rewriteHtmlRes(post.body, post.id);
+const rawBody = post.body.trim();
+const fullDocument = /^<!doctype/i.test(rawBody) || /^<html[\s>]/i.test(rawBody);
+if (fullDocument) {
+  return new Response(htmlBody, {
+    headers: { 'content-type': 'text/html; charset=utf-8' },
+  });
+}
+---
+
+<BarePage title={post.data.title} description={post.data.description}>
+  <Fragment set:html={htmlBody} />
+</BarePage>
