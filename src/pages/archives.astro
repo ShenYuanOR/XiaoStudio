@@ -1,0 +1,54 @@
+---
+import PostCard from '../components/site/PostCard.astro';
+import PageLayout from '../layouts/PageLayout.astro';
+import { resolveOptions } from '../lib/config';
+import { withBase } from '../lib/base';
+import { publishedPosts } from '../lib/posts';
+
+const posts = await publishedPosts();
+const options = resolveOptions();
+const byMonth = options.archiveGroup === 'month';
+const cards = options.postList === 'card';
+const groups = new Map<string, typeof posts>();
+for (const post of posts) {
+  const key = byMonth ? post.data.date.slice(0, 7) : post.data.date.slice(0, 4);
+  const list = groups.get(key) ?? [];
+  list.push(post);
+  groups.set(key, list);
+}
+
+function labelOf(key: string): string {
+  if (key.length < 7) return key;
+  const [year, month] = key.split('-');
+  return `${year}年${Number(month)}月`;
+}
+---
+
+<PageLayout title="归档" page="archives">
+  {
+    [...groups.entries()].map(([key, items]) => (
+      <section class="archive-year" id={key}>
+        <h2 class="archive-year-label">
+          {labelOf(key)}
+          <span>{items.length} 篇</span>
+        </h2>
+        {cards ? (
+          <ol class:list={['post-card-list', 'is-cards']}>
+            {items.map((post) => (
+              <PostCard post={post} />
+            ))}
+          </ol>
+        ) : (
+          <ul class="archive-list">
+            {items.map((post) => (
+              <li>
+                <time datetime={post.data.date}>{post.data.date.slice(5, 10)}</time>
+                <a href={withBase(`posts/${post.id}/`)}>{post.data.title}</a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    ))
+  }
+</PageLayout>

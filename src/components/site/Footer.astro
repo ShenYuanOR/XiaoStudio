@@ -1,0 +1,60 @@
+---
+import { withBase } from '../../lib/base';
+import { hasFooter, loadConfig, resolveOptions } from '../../lib/config';
+import { publishedPosts, siteFacts } from '../../lib/posts';
+import SocialLinks from './SocialLinks.astro';
+
+const config = loadConfig();
+const options = resolveOptions(config);
+const name = config.author.name.trim() || config.site.title;
+const showCopyright = hasFooter(options, 'copyright');
+const showPowered = hasFooter(options, 'powered');
+const showLicense = hasFooter(options, 'license') && config.posts.license.enabled;
+const showRss = hasFooter(options, 'rss');
+const savedOptions =
+  config.theme && typeof config.theme.options === 'object' && config.theme.options
+    ? config.theme.options
+    : {};
+const explicitFooter = Object.prototype.hasOwnProperty.call(savedOptions, 'footerItems');
+const showStats = hasFooter(options, 'stats');
+const showSocial = options.socialPlaces?.includes('footer') ?? false;
+const social = showSocial ? (config.social ?? []).filter((item) => item?.url?.trim()) : [];
+const facts = siteFacts(await publishedPosts(), config.site.since);
+const note = options.footerText?.trim() ?? '';
+---
+
+<footer class="footer">
+  {
+    showCopyright && (
+      <p>
+        © {config.site.since} {name}
+      </p>
+    )
+  }
+  {
+    showLicense && (
+      <p>
+        <a href={config.posts.license.url}>{config.posts.license.name}</a>
+      </p>
+    )
+  }
+  {
+    showRss && (
+      <p>
+        <a href={withBase('rss.xml')}>RSS</a>
+      </p>
+    )
+  }
+  {showPowered && <p>由「晓」驱动</p>}
+  {note && <p>{note}</p>}
+  {social.length > 0 && <SocialLinks items={social} />}
+  {
+    showStats && (
+      <p class:list={['footer-facts', explicitFooter && 'is-always']}>
+        <span>累计 {facts.words.toLocaleString('zh-CN')} 字</span>
+        <span>运行 {facts.days.toLocaleString('zh-CN')} 天</span>
+        {facts.latest && <span>更新于 {facts.latest}</span>}
+      </p>
+    )
+  }
+</footer>

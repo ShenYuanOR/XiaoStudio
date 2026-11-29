@@ -1,0 +1,91 @@
+---
+import Base from './BaseLayout.astro';
+import Hero from '../components/site/Hero.astro';
+import NarrowBrief from '../components/site/NarrowBrief.astro';
+import NarrowIndex from '../components/site/NarrowIndex.astro';
+import RecentPostsWidget from '../components/site/widgets/RecentPostsWidget.astro';
+import PageShell from '../components/xiao/PageShell.astro';
+import PostLicense from '../components/xiao/PostLicense.astro';
+import PostMeta from '../components/xiao/PostMeta.astro';
+import PostTags from '../components/xiao/PostTags.astro';
+import PostTitle from '../components/xiao/PostTitle.astro';
+import Sidebar from '../components/site/Sidebar.astro';
+import Toc from '../components/site/Toc.astro';
+import { withBase } from '../lib/base';
+import { hasMeta, loadConfig, resolveOptions } from '../lib/config';
+import type { PostEntry } from '../lib/posts';
+import { excerptFromBody, pageHeads } from '../lib/seo';
+
+interface Props {
+  post: PostEntry;
+  headings: { depth: number; slug: string; text: string }[];
+  prev?: PostEntry;
+  next?: PostEntry;
+  /** 页面标识：默认不用传，posts/[...slug].astro 会传文章 id。 */
+  page?: string;
+  /** 版式根节点的附加 class。 */
+  class?: string;
+}
+const { post, headings, page, class: extraClass } = Astro.props;
+const config = loadConfig();
+const options = resolveOptions(config);
+const side = options.sidebar === 'left' || options.sidebar === 'none' ? options.sidebar : 'right';
+const toc = options.toc === 'top' || options.toc === 'none' ? options.toc : 'side';
+const cover = post.data.cover;
+const coverSrc =
+  typeof cover === 'string'
+    ? cover
+    : cover && typeof cover === 'object' && 'src' in cover
+      ? (cover as { src: string }).src
+      : undefined;
+const seoDescription = post.data.description?.trim() || excerptFromBody(post.body);
+const heads = pageHeads({
+  kind: 'article',
+  path: withBase(`posts/${post.id}/`),
+  title: post.data.title,
+  description: seoDescription,
+  image: coverSrc,
+  date: post.data.date,
+  updated: post.data.updated,
+  tags: post.data.tags,
+  category: post.data.category,
+  noindex: post.data.noindex,
+});
+const siteHero = config.site.heroImage?.trim();
+const heroSrc = coverSrc ?? (siteHero ? withBase(siteHero) : undefined);
+---
+
+<Base title={post.data.title} description={seoDescription} heads={heads} page={page}>
+  <div class={`layout-side-${side}`}>
+  <Hero src={heroSrc} size="medium">
+    <PostTitle post={post} />
+    <PostMeta
+      post={post}
+      separator=""
+      showDate={hasMeta(options, 'date')}
+      showCategory={hasMeta(options, 'category')}
+      showReading={hasMeta(options, 'reading')}
+      showWords={hasMeta(options, 'words')}
+    />
+  </Hero>
+  {side !== 'none' && <NarrowBrief />}
+  <PageShell sidebar={side} class={extraClass}>
+    {side !== 'none' && (
+      <Sidebar slot="side" headings={toc === 'side' ? headings : undefined} exclude={post.id} />
+    )}
+    <article class="prose">
+      {toc === 'side' && <Toc headings={headings} mobile />}
+      {toc === 'top' && <Toc headings={headings} class="toc-top" />}
+      <slot />
+      {hasMeta(options, 'tags') && <PostTags post={post} />}
+      <PostLicense />
+    </article>
+    {side !== 'none' && (
+      <div class="narrow-more">
+        <RecentPostsWidget exclude={post.id} limit={3} title="继续阅读" />
+      </div>
+    )}
+  </PageShell>
+  {side !== 'none' && <NarrowIndex />}
+  </div>
+</Base>

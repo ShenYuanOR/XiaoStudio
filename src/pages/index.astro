@@ -1,0 +1,53 @@
+---
+import Hero from '../components/site/Hero.astro';
+import PostCard from '../components/site/PostCard.astro';
+import PageLayout from '../layouts/PageLayout.astro';
+import { withBase } from '../lib/base';
+import { loadConfig, resolveOptions } from '../lib/config';
+import { publishedPosts } from '../lib/posts';
+import { websiteHeads } from '../lib/seo';
+
+const config = loadConfig();
+const posts = await publishedPosts();
+const heads = websiteHeads();
+const options = resolveOptions(config);
+const { featuredFirst } = options;
+const cards = options.postList === 'card';
+const homeHero =
+  options.heroStyle === 'title' || options.heroStyle === 'none' ? options.heroStyle : 'art';
+const hero = config.site.heroImage?.trim();
+const avatar = config.author.avatar?.trim() ?? '';
+const subtitle = config.site.subtitle?.trim() ?? '';
+const display = subtitle || config.site.title;
+---
+
+<PageLayout
+  title={config.site.title}
+  description={config.site.description}
+  heads={heads}
+  page="index"
+>
+  <Fragment slot="hero">
+    {
+      homeHero === 'none' ? (
+        <h1 class="visually-hidden">{display}</h1>
+      ) : (
+        <Hero src={hero && withBase(hero)} size="large" showSocial variant={homeHero}>
+          <div class="hero-identity">
+            {avatar && <img class="hero-avatar" src={withBase(avatar)} alt="" />}
+            <div>
+              {subtitle && <p class="hero-kicker">{config.site.title}</p>}
+              <h1>{display}</h1>
+              {config.author.bio && <p class="hero-bio">{config.author.bio}</p>}
+            </div>
+          </div>
+        </Hero>
+      )
+    }
+  </Fragment>
+  <ol class:list={['post-card-list', cards && 'is-cards']}>
+    {posts.map((post, index) => (
+      <PostCard post={post} featured={!cards && featuredFirst && index === 0} />
+    ))}
+  </ol>
+</PageLayout>

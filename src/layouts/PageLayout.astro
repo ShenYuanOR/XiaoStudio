@@ -1,0 +1,66 @@
+---
+import Base from './BaseLayout.astro';
+import Hero from '../components/site/Hero.astro';
+import NarrowBrief from '../components/site/NarrowBrief.astro';
+import NarrowIndex from '../components/site/NarrowIndex.astro';
+import PageDescription from '../components/xiao/PageDescription.astro';
+import PageShell from '../components/xiao/PageShell.astro';
+import PageTitle from '../components/xiao/PageTitle.astro';
+import Sidebar from '../components/site/Sidebar.astro';
+import { withBase } from '../lib/base';
+import { loadConfig, resolveOptions } from '../lib/config';
+import type { HeadEntry } from '../lib/seo';
+
+interface Props {
+  title?: string;
+  description?: string;
+  heads?: HeadEntry[];
+  showHeading?: boolean;
+  /** 是否在标题下显示摘要，默认不显示。 */
+  showDescription?: boolean;
+  /** 侧栏位置：left / right / none。 */
+  sidebar?: 'left' | 'right' | 'none';
+  /** 页面标识：透传给 BaseLayout 的 <body data-page> 与按页样式表查找。 */
+  page?: string;
+  /** 顶部横幅尺寸；留空时套用默认 slot（小尺寸 + 页面标题）。 */
+  heroSize?: 'large' | 'medium' | 'small';
+  heroImage?: string;
+  /** 版式根节点的附加 class。 */
+  class?: string;
+}
+const {
+  title,
+  description,
+  heads = [],
+  showHeading = true,
+  showDescription = false,
+  sidebar,
+  page,
+  heroSize = 'small',
+  heroImage,
+  class: extraClass,
+} = Astro.props;
+const config = loadConfig();
+const options = resolveOptions(config);
+const side =
+  sidebar ??
+  (options.sidebar === 'left' || options.sidebar === 'none' ? options.sidebar : 'right');
+const heroSrc = (heroImage ?? config.site.heroImage)?.trim();
+---
+
+<Base title={title} description={description} heads={heads} page={page}>
+  <div class={`layout-side-${side}`}>
+  <slot name="hero">
+    <Hero src={heroSrc && withBase(heroSrc)} size={heroSize}>
+      <PageTitle title={title} show={showHeading} />
+      <PageDescription description={description} show={showDescription} />
+    </Hero>
+  </slot>
+  {side !== 'none' && <NarrowBrief />}
+  <PageShell sidebar={side} mainClass="page-body" class={extraClass}>
+    {side !== 'none' && <Sidebar slot="side" />}
+    <slot />
+  </PageShell>
+  {side !== 'none' && <NarrowIndex />}
+  </div>
+</Base>
