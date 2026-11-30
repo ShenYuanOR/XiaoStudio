@@ -2,21 +2,21 @@
   "$schema": "./xiao.config.schema.json",
   "version": 1,
   "site": {
-    "url": "https://example.com",
-    "base": "/",
+    "url": "https://shenyuanor.github.io/XiaoStudio/",
+    "base": "/XiaoStudio/",
     "lang": "zh-CN",
     "title": "test2",
     "subtitle": "笔记",
-    "description": "一个用 Astro 搭建的笔记站。",
-    "favicon": "/favicon.svg",
-    "ogImage": "",
+    "description": "hhhhhhhhhhhh",
+    "favicon": "/src/content/res/2026/微信图片_2026-11-24_143737_999-66cfe8.jpg",
+    "ogImage": "/src/content/res/2026/微信图片_2026-11-24_143737_999-66cfe8.jpg",
     "heroImage": "",
-    "since": 2026
+    "since": 2018
   },
   "author": {
     "name": "ShenYuan",
-    "avatar": "",
-    "bio": "在这里写笔记。",
+    "avatar": "/src/content/res/2026/微信图片_2026-11-24_143737_999-66cfe8.jpg",
+    "bio": "我是深远",
     "email": ""
   },
   "social": [],
@@ -36,6 +36,10 @@
     {
       "label": "关于",
       "href": "/about"
+    },
+    {
+      "label": "关于",
+      "href": "/app/about"
     }
   ],
   "theme": {

@@ -1,8 +1,8 @@
 ---
-title: 你好，晓
+title: '你好，晓'
 date: '2026-08-14 20:00:00'
 updated: '2026-08-16 22:31:10'
-description: 第一篇样例，用来核对 SEO、目录和图片。
+description: '第一篇样例，用来核对 SEO、目录和图片。'
 category: 生活
 tags:
   - 随笔
