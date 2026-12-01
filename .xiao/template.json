@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "commit": "7ee4eab6bef3e776e7e4d62cae603f076be75bd9",
+  "commit": "fc4daddcddbb46cf084072857fe7813454f2535d",
   "files": {
     ".gitignore": "5f2133db1b2f5c30e8cd2ba9d451594196eec94a",
     ".prettierrc.json": "c03084096fa8f6f444bb589324bbdabc072177f2",
@@ -97,7 +97,7 @@
     "src/lib/config.ts": "1e5f30f7697c6c3738c554385a140e3fda36317d",
     "src/lib/html-res-refs.mjs": "25b73a9f6ac715229e9c8e8769f3b1f847049a2c",
     "src/lib/html-res.ts": "a3b93e2bd102a51d648c59d188483ab75e9a44f4",
-    "src/lib/links.mjs": "03eec7af7f4928aede176bb61851691bdd732b5f",
+    "src/lib/links.mjs": "f908c1bb84e95d5a9e4bed75c8c26bfe7db8c35b",
     "src/lib/md-xiao.mjs": "1ee19dd49b4986e3227f6e8fca7325c5e603a5bf",
     "src/lib/page-path.mjs": "f33afc9d53532fbafa94756a16a7fc5ac5cfd31c",
     "src/lib/posts.ts": "475c96628ca8455bc7e850fba430836784ce70ab",
@@ -106,7 +106,7 @@
     "src/lib/seo.ts": "8a5b326d747a1eb02e774b6ba5d7afbb30fdface",
     "src/lib/sitemap-filter.mjs": "4f3bec85f26892ee95556d7875f8d9f2b2337f1a",
     "src/lib/themes.ts": "351cf453279a5d1abbbf4e483490999c0676b2fb",
-    "src/lib/validate.mjs": "8db823b1f369dbbf27a9e30c077f9f0a567b418e",
+    "src/lib/validate.mjs": "06256d6fa2d4c9e35fd88a26ca332fd1fc7a186a",
     "src/pages/404.astro": "1251cd3b3e53f67c38e325198abdf4312136451a",
     "src/pages/[...permalink].astro": "d32c6824a63550560b09cb7f212901b38deb4e09",
     "src/pages/about.astro": "cab7c16722af3a5a0904c6035a960cee2d71585f",

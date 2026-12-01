@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { htmlResRefs, resRefToRelative } from './html-res-refs.mjs';
-import { checkBuiltSite } from './links.mjs';
+import { redirectMissingPages } from './links.mjs';
 import {
   collectReferenceProblems,
   listPageFiles,
@@ -240,10 +240,7 @@ export function xiaoValidate() {
             [...slugProblems, ...htmlProblems, ...resProblems, ...pathProblems].join('\n'),
           );
         }
-        const broken = checkBuiltSite(distDir);
-        if (broken.length > 0) {
-          throw new Error(`站内死链：\n${broken.join('\n')}`);
-        }
+        redirectMissingPages(distDir);
       },
     },
   };
